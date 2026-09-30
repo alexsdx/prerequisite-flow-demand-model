@@ -17,6 +17,9 @@ identifiers:
   - type: doi
     value: "10.5281/zenodo.22042483"
     description: "Zenodo archive of v1.1.0 (revised version)"
+  - type: doi
+    value: "10.5281/zenodo.23051960"
+    description: "Zenodo archive of v1.1.1 (documentation-only: data-use statement)"
 authors:
   - family-names: Estrada-Padilla
     given-names: Alejandro
