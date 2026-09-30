@@ -26,6 +26,7 @@ workflow run in batch mode.
 |---|---|---|
 | v1.0.0 (2026-05-17) | [10.5281/zenodo.20254356](https://doi.org/10.5281/zenodo.20254356) | Release evaluated at first submission. Kept unchanged for the record. |
 | v1.1.0 (2026-08-21) | [10.5281/zenodo.22042483](https://doi.org/10.5281/zenodo.22042483) | Revised release accompanying the revised manuscript. |
+| v1.1.1 (2026-09-29) | This release (latest version via concept DOI [10.5281/zenodo.20254355](https://doi.org/10.5281/zenodo.20254355)) | Documentation-only release: adds `DATA_USE.md` and corrects the description of cell sizes. Code, data and results are identical to v1.1.0. |
 
 **What changed in v1.1.0.** Peer review identified that the originally
 submitted version (a) accumulated retake demand over a retry cap *k*
@@ -38,6 +39,13 @@ of Experiment 1 is the 17 courses with a defined prerequisite flow. The
 track share in Algorithm 2 now multiplies the passing flow as written in
 Eq. (9). Baseline, synthetic and bootstrap scripts are new. See Sections
 3.2 and 5.2 of the revised article.
+
+**What changed in v1.1.1.** Documentation only. The data-use statement
+`DATA_USE.md` is added, and the Anonymisation section below corrects the
+statement of v1.1.0 that every released cell is above 10: some
+course-semester counts are small (the smallest non-zero enrolment count
+is 4). No code or data file changed, and every result is identical to
+v1.1.0.
 
 ## Repository contents
 
@@ -56,6 +64,7 @@ Eq. (9). Baseline, synthetic and bootstrap scripts are new. See Sections
 | `requirements.txt` | Pinned package versions. |
 | `LICENSE` | MIT license for code. |
 | `DATA_LICENSE` | CC-BY-4.0 license for data. |
+| `DATA_USE.md` | Authorisation, nature of the data, residual disclosure risks and the authors' request to users. |
 | `CITATION.cff` | Canonical citation for both the dataset and the article. |
 
 ## Software environment
@@ -143,8 +152,11 @@ defined in Supplement A of the article: `C{sem}.{pos}` for core courses,
 shared courses, and `S{1..6}` for semesters. The bidirectional mapping
 between abstract labels and real institutional codes is held privately
 by the authors as part of the institutional anonymisation agreement.
-Every released value is an aggregate count of seats per course and
-semester; the smallest released cell is above 10.
+Every released value is an aggregate count per course and semester,
+summed over all groups of the course; no file contains student-level,
+instructor, group or schedule information. Some counts are small (the
+smallest non-zero enrolment count is 4); the residual disclosure risks
+and the authors' request to users are stated in `DATA_USE.md`.
 
 ## License
 
@@ -153,5 +165,7 @@ semester; the smallest released cell is above 10.
   (see `DATA_LICENSE`).
 
 Both licenses permit unrestricted research, teaching, and commercial
-reuse subject to attribution. See `CITATION.cff` for the canonical
+reuse subject to attribution. `DATA_USE.md` does not modify the licenses; it
+asks users not to link the records with other sources to identify
+students or instructors. See `CITATION.cff` for the canonical
 citation.
