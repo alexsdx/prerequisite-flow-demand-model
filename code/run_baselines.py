@@ -17,9 +17,14 @@ Baselines (todos son pronósticos one-step-ahead de n_c(t+1)):
   HYBRID MODEL donde el prerequisito se ofertó en t; PMEAN en las demás materias
 
 Conjuntos de evaluación:
-  V*     las 34 / 12 materias validadas del artículo (comparación justa, mismo set)
+  V*     las 17 / 12 materias predecibles del artículo (comparación justa, mismo set)
   ALL    todas las materias con n>0 en t+1 y al menos un dato histórico
-         (muestra el alcance de cada predictor; el modelo no cubre todo)
+         (filas "all offered courses" de la Tabla 3: HYBRID, P-mean y LY
+         se evalúan sobre el MISMO conjunto de 42 / 33 materias)
+
+Pruebas pareadas (v1.2.0): prueba de rangos con signo de Wilcoxon, exacta
+(distribución nula enumerada por programación dinámica, rangos promedio en
+empates, diferencias nulas descartadas), sobre d_c = |e_c(modelo)| - |e_c(baseline)|.
 
 Salidas: consola + Baselines_Comparison.xlsx (hojas: resumen, por-materia Exp1, Exp2).
 """
@@ -36,6 +41,10 @@ REPO = Path(__file__).resolve().parent.parent
 ROOT = REPO
 sys.path.insert(0, str(REPO / "code"))
 from algorithm1 import compute_prerequisite_flow_demand  # noqa: E402
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+TAU = 18
 
 SEM = ["S1", "S2", "S3", "S4", "S5", "S6"]
 LABEL = {"S1": "Ago-Dic 2023", "S2": "Ene-Jun 2024", "S3": "Ago-Dic 2024",
@@ -103,18 +112,72 @@ def evaluate(pred, enr, t1, subset=None):
         return None
     errs = [abs(d - n) for _, d, n in rows]
     sd, sn = sum(d for _, d, _ in rows), sum(n for _, _, n in rows)
+    g1 = sum(1 for _, d, n in rows if abs(math.ceil(d / TAU) - math.ceil(n / TAU)) <= 1)
     under = sum(1 for _, d, n in rows if d < n)
     over = sum(1 for _, d, n in rows if d > n)
     exact = len(rows) - under - over
     return {
         "N": len(rows), "sum_pred": sd, "sum_obs": sn,
         "coverage": round(sd / sn * 100, 1),
-        "MAE": round(mean(errs), 1), "MedAE": round(median(errs), 1),
+        "MAE": round(mean(errs), 1), "MAE2": round(mean(errs), 2), "MedAE": round(median(errs), 1),
         "RMSE": round(math.sqrt(mean(e * e for e in errs)), 1),
         "MAPE": round(mean(abs(d - n) / n for _, d, n in rows) * 100, 1),
-        "under": under, "over": over, "exact": exact,
+        "under": under, "over": over, "exact": exact, "groups_pm1": g1,
         "rows": rows,
     }
+
+
+def wilcoxon_exact(diffs):
+    """Exact two-sided Wilcoxon signed-rank test.
+
+    Zero differences are dropped; tied |d| receive average ranks.  The null
+    distribution of W+ is enumerated exactly (each rank enters with sign +/-
+    with probability 1/2) by dynamic programming on doubled ranks, so ties
+    are handled without a normal approximation.
+    Returns (n_nonzero, W_plus, W_minus, p_two_sided).
+    """
+    d = [x for x in diffs if x != 0]
+    n = len(d)
+    if n == 0:
+        return 0, 0.0, 0.0, 1.0
+    order = sorted(range(n), key=lambda i: abs(d[i]))
+    ranks = [0.0] * n
+    i = 0
+    while i < n:
+        j = i
+        while j + 1 < n and abs(d[order[j + 1]]) == abs(d[order[i]]):
+            j += 1
+        r = (i + j) / 2 + 1
+        for k in range(i, j + 1):
+            ranks[order[k]] = r
+        i = j + 1
+    r2 = [int(round(2 * r)) for r in ranks]          # doubled ranks are integers
+    total = sum(r2)
+    dist = [0] * (total + 1)
+    dist[0] = 1
+    for r in r2:
+        for s in range(total, r - 1, -1):
+            dist[s] += dist[s - r]
+    count = 2 ** n
+    w_plus2 = sum(r for r, x in zip(r2, d) if x > 0)
+    p_le = sum(dist[: w_plus2 + 1]) / count
+    p_ge = sum(dist[w_plus2:]) / count
+    p = min(1.0, 2 * min(p_le, p_ge))
+    return n, w_plus2 / 2, (total - w_plus2) / 2, p
+
+
+def paired_test(pred_a, pred_b, enr, t1, subset):
+    """Wilcoxon on |e_a| - |e_b| over the courses of `subset` predicted by both."""
+    diffs = []
+    for c in sorted(subset):
+        n = n_of(enr, c, t1)
+        if n <= 0 or c not in pred_a or c not in pred_b:
+            continue
+        diffs.append(abs(n - pred_a[c]) - abs(n - pred_b[c]))
+    N = len(diffs)
+    nz, wp, wm, p = wilcoxon_exact(diffs)
+    return {"N": N, "mean_diff": round(mean(diffs), 2) if diffs else None,
+            "nonzero": nz, "W+": wp, "W-": wm, "p": p}
 
 
 def run_experiment(name, t, t1, enr, fail, graph, use_fail):
@@ -136,19 +199,19 @@ def run_experiment(name, t, t1, enr, fail, graph, use_fail):
 
 def print_table(title, res):
     print(f"\n{title}")
-    hdr = f"{'Predictor':8} {'N':>3} {'ΣPred':>6} {'ΣObs':>6} {'Cov%':>6} {'MAE':>6} {'MedAE':>6} {'RMSE':>6} {'MAPE%':>6} {'Sub':>4} {'Sob':>4} {'Ex':>3}"
+    hdr = f"{'Predictor':8} {'N':>3} {'ΣPred':>6} {'ΣObs':>6} {'Cov%':>6} {'MAE':>6} {'MedAE':>6} {'RMSE':>6} {'MAPE%':>6} {'Sub':>4} {'Sob':>4} {'Ex':>3} {'G±1':>4} {'MAE2':>6}"
     print(hdr); print("-" * len(hdr))
     for k, r in res.items():
         if r is None:
             print(f"{k:8} (sin predicciones)"); continue
         print(f"{k:8} {r['N']:>3} {r['sum_pred']:>6} {r['sum_obs']:>6} {r['coverage']:>6} {r['MAE']:>6} "
-              f"{r['MedAE']:>6} {r['RMSE']:>6} {r['MAPE']:>6} {r['under']:>4} {r['over']:>4} {r['exact']:>3}")
+              f"{r['MedAE']:>6} {r['RMSE']:>6} {r['MAPE']:>6} {r['under']:>4} {r['over']:>4} {r['exact']:>3} {r['groups_pm1']:>4} {r['MAE2']:>6}")
 
 
 def main():
     enr, fail, graph = load()
     exps = [("Exp 1", "S4", "S5", True), ("Exp 2", "S5", "S6", False)]
-    xlsx_summary, xlsx_detail = [], {}
+    xlsx_summary, xlsx_detail, xlsx_tests = [], {}, []
 
     for name, t, t1, use_fail in exps:
         preds, vstar, res_v, res_all, ratio, (vflow, res_flow), (vret, res_ret) = run_experiment(name, t, t1, enr, fail, graph, use_fail)
@@ -160,6 +223,32 @@ def main():
         if vret:
             print_table(f"[{name}] Sobre V*_retake-only ({len(vret)} materias con d = r solamente)", res_ret)
         print_table(f"[{name}] Sobre TODAS las materias ofertadas en {t1} con historia", res_all)
+
+        # Pruebas pareadas (Wilcoxon exacta) sobre |e_modelo| - |e_baseline|
+        all_set = {c for c in preds["HYBRID"] if n_of(enr, c, t1) > 0}
+        tests = [
+            ("V*", "MODEL", "LY", vstar), ("V*", "MODEL", "PMEAN", vstar),
+            ("ALL", "HYBRID", "PMEAN", all_set), ("ALL", "HYBRID", "LY", all_set),
+        ]
+        print(f"\n[{name}] Wilcoxon exacta pareada, d = |e(A)| - |e(B)| (d < 0: A mejor)")
+        for scope, A, B, sub in tests:
+            r = paired_test(preds[A], preds[B], enr, t1, sub)
+            print(f"  {scope:4} {A:6} vs {B:6}: N = {r['N']:>2}, mean d = {r['mean_diff']:+6.2f}, "
+                  f"no nulas = {r['nonzero']:>2}, W+ = {r['W+']:6.1f}, W- = {r['W-']:6.1f}, p = {r['p']:.3f}")
+            xlsx_tests.append({"Experimento": name, "Conjunto": scope, "A": A, "B": B, **r})
+
+        # Subgrupos del conjunto predecible: deep core (C*) y especialidad (E*)
+        for sub_name, sub in (("deep core", {c for c in vstar if c.startswith("C")}),
+                              ("specialty", {c for c in vstar if c.startswith("E")})):
+            if not sub:
+                continue
+            print_table(f"[{name}] Subgrupo {sub_name} ({len(sub)} materias)",
+                        {k: evaluate(preds[k], enr, t1, sub) for k in ("MODEL", "LY", "PMEAN")})
+            for B in ("LY", "PMEAN"):
+                r = paired_test(preds["MODEL"], preds[B], enr, t1, sub)
+                print(f"  {sub_name}: MODEL vs {B:6}: N = {r['N']:>2}, mean d = {r['mean_diff']:+6.2f}, "
+                      f"W+ = {r['W+']:6.1f}, W- = {r['W-']:6.1f}, p = {r['p']:.3f}")
+                xlsx_tests.append({"Experimento": name, "Conjunto": sub_name, "A": "MODEL", "B": B, **r})
 
         for scope, res in (("V*", res_v), ("V*_flow", res_flow), ("V*_retake", res_ret), ("ALL", res_all)):
             for k, r in res.items():
@@ -189,6 +278,7 @@ def main():
         import pandas as pd
         with pd.ExcelWriter(ROOT / "Baselines_Comparison.xlsx") as w:
             pd.DataFrame(xlsx_summary).to_excel(w, sheet_name="Resumen", index=False)
+            pd.DataFrame(xlsx_tests).to_excel(w, sheet_name="Wilcoxon", index=False)
             for name, det in xlsx_detail.items():
                 pd.DataFrame(det).to_excel(w, sheet_name=f"Detalle {name}", index=False)
         print(f"\nExcel escrito: {ROOT / 'Baselines_Comparison.xlsx'}")

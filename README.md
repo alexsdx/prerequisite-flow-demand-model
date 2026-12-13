@@ -5,7 +5,7 @@
 Companion repository to the article
 
 > *Prerequisite-Flow Demand Estimation for Academic Course Planning:
-> A Hybrid Augmented Intelligence Workflow.*
+> A Human-in-the-Loop Workflow for Hybrid Augmented Intelligence.*
 > A. Estrada-Padilla, F. A. Balderas-Jaramillo, M. A. Aguirre Lam,
 > L. T. Contreras Alvarez, J. F. F. Rodriguez Zapata.
 > *International Journal of Combinatorial Optimization Problems and
@@ -27,6 +27,7 @@ workflow run in batch mode.
 | v1.0.0 (2026-05-17) | [10.5281/zenodo.20254356](https://doi.org/10.5281/zenodo.20254356) | Release evaluated at first submission. Kept unchanged for the record. |
 | v1.1.0 (2026-08-21) | [10.5281/zenodo.22042483](https://doi.org/10.5281/zenodo.22042483) | Revised release accompanying the revised manuscript. |
 | v1.1.1 (2026-09-29) | [10.5281/zenodo.23051960](https://doi.org/10.5281/zenodo.23051960) | Documentation-only release: adds `DATA_USE.md` and corrects the description of cell sizes. Code, data and results are identical to v1.1.0. |
+| v1.2.0 (2026-12-14) | DOI-PENDING | Release accompanying the second revision of the manuscript: statistical tests, extended synthetic study, labels of the new specialty tracks. |
 
 **What changed in v1.1.0.** Peer review identified that the originally
 submitted version (a) accumulated retake demand over a retry cap *k*
@@ -47,6 +48,21 @@ course-semester counts are small (the smallest non-zero enrolment count
 is 4). No code or data file changed, and every result is identical to
 v1.1.0.
 
+**What changed in v1.2.0.** (a) `code/run_baselines.py` evaluates the
+workflow with priors only, P-mean and LY on all offered courses with an
+earlier record (Table 3), reports the deep-core and specialty subgroups,
+and adds an exact paired Wilcoxon signed-rank test, implemented without a
+new dependency and written to a `Wilcoxon` sheet. (b)
+`code/run_synthetic.py` runs every synthetic scenario of Table 5 after
+an 8-semester burn-in (the model column is unchanged; the baseline
+columns change), and adds a grid of failure rates, an alternating-intake
+scenario and the attrition crossover (Part C). (c) In *S*<sub>6</sub> two
+new specialty tracks replaced Tracks A and B. Their ten courses, all
+first offered in *S*<sub>6</sub>, are relabelled `EC.1`-`EC.5` and
+`ED.1`-`ED.5` (previously `C6.G`, `C7.J`, `C7.K`, `C7.L`, `C8.Q`,
+`C8.R`, `C8.S`, `C9.8`, `C9.9` and `EB.6`). Only the labels change: every
+count, and every result of Experiments 1 and 2, is identical to v1.1.1.
+
 ## Repository contents
 
 | Path | Description |
@@ -57,9 +73,9 @@ v1.1.0.
 | `code/algorithm1.py` | Algorithm 1: Eqs. (1)-(3). Returns the estimate *d* for predictable courses and the non-predictable set *U*. |
 | `code/algorithm2.py` | Algorithm 2: Eqs. (7)-(11). Channel combination, track share, group sizing, and the per-channel prior update. Batch form: the interactive elicitation is replaced by dictionaries. |
 | `code/run_experiments.py` | Experiments 1 and 2 of Section 5.2 (headline figures, Listing B.1 of Supplement B). |
-| `code/run_baselines.py` | Model versus the six forecasting baselines on the validated sets and on all offered courses (Table 3; Supplement C). Writes `Baselines_Comparison.xlsx`. |
-| `code/run_synthetic.py` | Synthetic sensitivity study (Section 5.4, Table 5) and bootstrap intervals (Section 5.2). Fixed seed. Writes `Synthetic_and_Bootstrap.xlsx`. |
-| `code/run_workflow_batch.py` | Algorithm 2 with priors only and no human input: last row of Table 3, plus one prior update to illustrate the closed loop. |
+| `code/run_baselines.py` | Model versus the six forecasting baselines on the validated sets and on all offered courses (Table 3; Supplement C), subgroups and exact Wilcoxon tests (Section 5.2). Writes `Baselines_Comparison.xlsx`. |
+| `code/run_synthetic.py` | Synthetic sensitivity study with burn-in (Section 5.4, Table 5), failure-rate grid, alternating intake and crossover, and bootstrap intervals (Section 5.2). Fixed seed. Writes `Synthetic_and_Bootstrap.xlsx`. |
+| `code/run_workflow_batch.py` | Algorithm 2 with priors only and no human input: "Workflow, priors only" rows of Table 3, plus one prior update to illustrate the closed loop. |
 | `code/run_validation_workbook.py` | Generates `Validation_and_Trends.xlsx` with per-course validation tables. |
 | `requirements.txt` | Pinned package versions. |
 | `LICENSE` | MIT license for code. |
@@ -89,7 +105,7 @@ reported figures.
 # 1. Clone the repository at the published tag.
 git clone https://github.com/alexsdx/prerequisite-flow-demand-model.git
 cd prerequisite-flow-demand-model
-git checkout v1.1.0
+git checkout v1.2.0
 
 # 2. Create a Python 3.11 virtual environment.
 python3.11 -m venv .venv
@@ -104,10 +120,10 @@ python code/run_experiments.py
 # 5. Baseline comparison, Table 3 and Supplement C.
 python code/run_baselines.py
 
-# 6. Synthetic study (Table 5) and bootstrap intervals (~15 s).
+# 6. Synthetic study (Table 5) and bootstrap intervals (~2.5 min).
 python code/run_synthetic.py
 
-# 7. Workflow in batch mode (last row of Table 3).
+# 7. Workflow in batch mode ("Workflow, priors only" rows of Table 3).
 python code/run_workflow_batch.py
 
 # 8. (Optional) Per-course validation workbook.
@@ -148,7 +164,8 @@ exact at the precision shown.
 
 Course and semester identities are reported with the abstract labels
 defined in Supplement A of the article: `C{sem}.{pos}` for core courses,
-`E{track}.{n}` for specialty-track courses, `X.{n}` for cross-programme
+`E{track}.{n}` for specialty-track courses (Tracks A and B up to
+*S*<sub>5</sub>, Tracks C and D from *S*<sub>6</sub>), `X.{n}` for cross-programme
 shared courses, and `S{1..6}` for semesters. The bidirectional mapping
 between abstract labels and real institutional codes is held privately
 by the authors as part of the institutional anonymisation agreement.

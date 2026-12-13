@@ -4,10 +4,11 @@ message: >-
   the article and this repository as listed below.
 type: software
 title: >-
-  Prerequisite-Flow Demand Estimation for Academic Course Planning: A Hybrid
-  Augmented Intelligence Workflow — Reproducibility release
-version: "1.1.1"
-date-released: "2026-09-29"
+  Prerequisite-Flow Demand Estimation for Academic Course Planning: A
+  Human-in-the-Loop Workflow for Hybrid Augmented Intelligence —
+  Reproducibility release
+version: "1.2.0"
+date-released: "2026-12-14"
 license-expression: "MIT AND CC-BY-4.0"
 repository-code: "https://github.com/alexsdx/prerequisite-flow-demand-model"
 identifiers:
@@ -45,7 +46,7 @@ preferred-citation:
   type: article
   title: >-
     Prerequisite-Flow Demand Estimation for Academic Course Planning: A
-    Hybrid Augmented Intelligence Workflow
+    Human-in-the-Loop Workflow for Hybrid Augmented Intelligence
   authors:
     - family-names: Estrada-Padilla
       given-names: Alejandro
