@@ -1,6 +1,6 @@
 # Prerequisite-Flow Demand Estimation — Reproducibility release
 
-[![DOI v1.1.1](https://zenodo.org/badge/DOI/10.5281/zenodo.23051960.svg)](https://doi.org/10.5281/zenodo.23051960) [![DOI v1.1.0](https://zenodo.org/badge/DOI/10.5281/zenodo.22042483.svg)](https://doi.org/10.5281/zenodo.22042483) [![DOI v1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.20254356.svg)](https://doi.org/10.5281/zenodo.20254356)
+[![DOI v1.2.0](https://zenodo.org/badge/DOI/10.5281/zenodo.25161513.svg)](https://doi.org/10.5281/zenodo.25161513) [![DOI v1.1.1](https://zenodo.org/badge/DOI/10.5281/zenodo.23051960.svg)](https://doi.org/10.5281/zenodo.23051960) [![DOI v1.1.0](https://zenodo.org/badge/DOI/10.5281/zenodo.22042483.svg)](https://doi.org/10.5281/zenodo.22042483) [![DOI v1.0.0](https://zenodo.org/badge/DOI/10.5281/zenodo.20254356.svg)](https://doi.org/10.5281/zenodo.20254356)
 
 Companion repository to the article
 
@@ -27,7 +27,7 @@ workflow run in batch mode.
 | v1.0.0 (2026-05-17) | [10.5281/zenodo.20254356](https://doi.org/10.5281/zenodo.20254356) | Release evaluated at first submission. Kept unchanged for the record. |
 | v1.1.0 (2026-08-21) | [10.5281/zenodo.22042483](https://doi.org/10.5281/zenodo.22042483) | Revised release accompanying the revised manuscript. |
 | v1.1.1 (2026-09-29) | [10.5281/zenodo.23051960](https://doi.org/10.5281/zenodo.23051960) | Documentation-only release: adds `DATA_USE.md` and corrects the description of cell sizes. Code, data and results are identical to v1.1.0. |
-| v1.2.0 (2026-12-14) | DOI-PENDING | Release accompanying the second revision of the manuscript: statistical tests, extended synthetic study, labels of the new specialty tracks. |
+| v1.2.0 (2026-12-13) | [10.5281/zenodo.25161513](https://doi.org/10.5281/zenodo.25161513) | Release accompanying the second revision of the manuscript: statistical tests, extended synthetic study, labels of the new specialty tracks. |
 
 **What changed in v1.1.0.** Peer review identified that the originally
 submitted version (a) accumulated retake demand over a retry cap *k*
